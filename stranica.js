@@ -8,8 +8,16 @@ all('[data-in]').forEach(e => seen.observe(e));
 const live = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle('pauza', !e.isIntersecting)));
 all('[data-live]').forEach(e => live.observe(e));
 // ярлычок раздела, который сейчас на экране, свисает ниже
+// листаем вниз: меню уезжает, чуть потянули вверх: возвращается
+const nav = document.querySelector('.nav');
+let mark = scrollY;
+addEventListener('scroll', () => {
+  const y = clamp(scrollY, 0, root.scrollHeight - innerHeight);
+  if (Math.abs(y - mark) < 8) return;
+  nav.classList.toggle('ushlo', y > mark && y > 120); mark = y;
+}, { passive: true });
 const tabs = new Map(all('.nav a').map(a => [a.hash.slice(1), a]));
-const here = new IntersectionObserver(l => l.forEach(e => { const a = tabs.get(e.target.id); e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' });
+const here = new IntersectionObserver(l => document.getElementById('katalog').hidden && l.forEach(e => { const a = tabs.get(e.target.id); e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -54% 0px' });
 all('main > section').forEach(e => here.observe(e));
 if (calm) { root.classList.add('calm'); return; }
 
